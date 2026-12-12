@@ -1,0 +1,1 @@
+{"platform":"Windows-Host","samples":500,"period_us":1000,"priority":20,"min_us":0.00,"mean_us":2.19,"p50_us":0.00,"p95_us":0.10,"p99_us":5.50,"max_us":937.40,"sla_threshold_us":250,"sla_breaches":1}

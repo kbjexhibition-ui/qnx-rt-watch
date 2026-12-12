@@ -1,0 +1,28 @@
+name: CI Build & Telemetry Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build ISO C11 POSIX binary (strict -Wall -Wextra -Werror)
+        run: make CC=gcc host
+
+      - name: Run CLI telemetry verification (Histogram, JSON, CSV)
+        run: |
+          ./qnx-rt-watch --samples 100 --period-us 1000 --warn-us 250 --histogram
+          ./qnx-rt-watch --samples 100 --period-us 1000 --warn-us 250 --json > report.json
+          cat report.json
+          ./qnx-rt-watch --samples 20 --period-us 1000 --csv | head -n 6
+
+      - name: Run Python companion benchmark & comparator
+        run: |
+          python3 tools/rt_watch_bench.py --samples 80 --period-us 2000 --compare-json report.json
